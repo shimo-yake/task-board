@@ -1,107 +1,302 @@
+/* =============================================================
+   タスクボードの見た目（スタイル）
+   テーマ：淡いピンク系
+   ============================================================= */
+
+/* すべての要素で、幅・高さに余白と枠線を含めて計算する（レイアウトが崩れにくくなる） */
 * {
   box-sizing: border-box;
 }
 
+/* ページ全体：余白をなくし、日本語が読みやすいフォントにする
+   背景は淡いピンクのグラデーション（左上が白っぽく、右下が少し濃いピンク） */
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-  background: #f4f5f7;
-  color: #222;
+  background: linear-gradient(160deg, #fff7fa 0%, #fde6ee 100%);
+  color: #4a3a40;
 }
 
+/* ボード本体：画面中央に白いカードとして表示する */
 .board {
-  max-width: 560px;
-  margin: 48px auto;
-  padding: 24px;
+  max-width: 560px;         /* 横幅の上限 */
+  margin: 48px auto;        /* 上下に余白、左右は自動で中央寄せ */
+  padding: 24px;            /* カードの内側の余白 */
   background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #f8d9e4;                    /* 淡いピンクの枠線 */
+  border-radius: 16px;                          /* 角を丸くする */
+  box-shadow: 0 4px 20px rgba(232, 121, 158, 0.15); /* ピンクがかった影 */
 }
 
+/* 見出し「タスクボード」：少し濃いめのピンク */
 h1 {
   margin: 0 0 20px;
   font-size: 1.5rem;
+  color: #c4577e;
 }
 
+/* 入力フォーム：入力欄と追加ボタンを横に並べる */
 .add-form {
   display: flex;
-  gap: 8px;
+  gap: 8px;                 /* 入力欄とボタンの間隔 */
 }
 
+/* 入力欄：残りの横幅いっぱいに広げる */
 .add-form input {
   flex: 1;
   padding: 10px 12px;
   font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  color: inherit;
+  background: #fffafc;
+  border: 1px solid #f3c6d6;
+  border-radius: 10px;
 }
 
+/* 入力欄を選択したとき：ピンクの枠で強調する */
+.add-form input:focus {
+  outline: 2px solid #f0a3be;
+  outline-offset: 1px;
+}
+
+/* 追加ボタン：ピンクのボタン */
 .add-form button {
   padding: 10px 18px;
   font-size: 1rem;
   color: #fff;
-  background: #2563eb;
+  background: #d9628a;
   border: none;
-  border-radius: 8px;
-  cursor: pointer;
+  border-radius: 10px;
+  cursor: pointer;          /* マウスを乗せると指のカーソルになる */
+  transition: background 0.2s;
 }
 
+/* 追加ボタンにマウスを乗せたとき：少し濃くする */
+.add-form button:hover:not(:disabled) {
+  background: #c4577e;
+}
+
+/* 追加ボタン（押せないとき）：薄いピンクにして押せないことを示す */
 .add-form button:disabled {
-  background: #9db6ef;
+  background: #f2b8cb;
   cursor: not-allowed;
 }
 
+/* 「未完了 ○ 件」と「タスクはまだありません」の文字：小さめのくすんだピンク */
 .summary,
 .empty {
   margin: 16px 0 8px;
   font-size: 0.9rem;
-  color: #666;
+  color: #a5808d;
 }
 
+/* タスク一覧：箇条書きの黒丸と余白を消す */
 .task-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* タスク 1 行：左にチェックボックス・花・名前、右に削除ボタンを配置する */
 .task {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: center;              /* 上下中央にそろえる */
+  justify-content: space-between;   /* 左右の端に分けて配置する */
   padding: 10px 4px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #fbe6ee; /* 行の区切り線（淡いピンク） */
 }
 
+/* チェックボックス・花・タスク名のまとまり：文字部分を押してもチェックが切り替わる */
 .task label {
   display: flex;
   align-items: center;
   gap: 10px;
   flex: 1;
   cursor: pointer;
-  word-break: break-word;
+  word-break: break-word;           /* 長いタスク名は折り返す */
 }
 
+/* チェックボックス：大きさと、チェック時の色をピンクにする */
 .task input[type='checkbox'] {
   width: 18px;
   height: 18px;
+  accent-color: #d9628a;
+  cursor: pointer;
+}
+
+/* タスク名：色がふわっと変わるようにする */
+.task .title {
+  transition: color 0.3s;
 }
 
 /* 完了済みタスクはグレー表示 */
 .task.done .title {
-  color: #999;
-  text-decoration: line-through;
+  color: #9a9a9a;
+  text-decoration: line-through;    /* 取り消し線を引く */
 }
 
+/* 削除中の行：花が散り終わるころに、行全体がふわっと消える */
+.task.removing {
+  animation: row-fade-out 0.35s ease-in 0.55s forwards;
+}
+
+@keyframes row-fade-out {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+/* 削除ボタン：ピンクの文字と枠線のボタン */
 .delete {
   padding: 6px 12px;
   font-size: 0.85rem;
-  color: #dc2626;
+  color: #c4577e;
   background: none;
-  border: 1px solid #f3b4b4;
-  border-radius: 6px;
+  border: 1px solid #f3c0d1;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-.delete:hover {
-  background: #fef2f2;
+/* 削除ボタンにマウスを乗せたとき：背景をうっすらピンクにする */
+.delete:hover:not(:disabled) {
+  background: #fff0f5;
+}
+
+/* 削除中は押せない */
+.delete:disabled {
+  cursor: default;
+}
+
+/* =============================================================
+   花（Flower コンポーネント）
+   28px 四方の箱の中に、がく・つぼみ・花びら 5 枚・中心を重ねて描く
+   箱の中心（14px, 14px）が花の中心
+   ============================================================= */
+
+.flower {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;                   /* 長いタスク名でも花が縮まないようにする */
+}
+
+/* 花を構成する部品は、すべて箱の中で位置を指定して重ねる */
+.flower > span {
+  position: absolute;
+}
+
+/* ---------- がく（つぼみの下の緑の部分） ---------- */
+.flower .sepal {
+  left: 8px;
+  top: 17px;
+  width: 12px;
+  height: 6px;
+  background: #9bcf98;
+  border-radius: 0 0 6px 6px;       /* 下側だけ丸くする */
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+/* ---------- つぼみ ----------
+   角の 1 つだけ尖らせた正方形を 45° 回すと、上が尖ったしずく型になる */
+.flower .bud {
+  left: 9px;
+  top: 7px;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, #ffc9d9, #ee8fb0);
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(45deg) scale(1);
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+/* ---------- 花びら ----------
+   花びらの根元（下の中央）が花の中心に来るように置き、
+   --r の角度だけ回転させて 5 方向に広げる */
+.flower .petal {
+  left: 9px;
+  top: 0;
+  width: 10px;
+  height: 14px;
+  background: linear-gradient(#ffe0ea, #f6a9c3);
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  transform-origin: 50% 100%;       /* 回転・拡大の基準を根元にする */
+  /* つぼみの間は、花びらを大きさ 0 にして隠しておく */
+  transform: rotate(var(--r)) scale(0);
+  opacity: 0;
+  /* 開くときに少し弾むような動きにする。--i で 1 枚ずつ時間をずらす */
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s;
+  transition-delay: calc(var(--i) * 50ms);
+}
+
+/* ---------- 花の中心（黄色い丸） ---------- */
+.flower .center {
+  left: 10px;
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle, #fff1a8, #f7c948);
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform 0.3s 0.2s;
+}
+
+/* ---------- 開花（完了）したとき ---------- */
+/* つぼみとがくは縮んで消える */
+.flower.is-bloom .bud {
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+}
+.flower.is-bloom .sepal {
+  transform: scaleY(0);
+  opacity: 0;
+}
+/* 花びらが元の大きさに広がる */
+.flower.is-bloom .petal {
+  transform: rotate(var(--r)) scale(1);
+  opacity: 1;
+}
+/* 中心が現れる */
+.flower.is-bloom .center {
+  transform: scale(1);
+}
+
+/* ---------- 散るとき（削除） ----------
+   花びらが外側へ飛びながら回転して消えていく
+   つぼみの状態で削除した場合も、花びらがはじけて散る */
+.flower.is-scatter .petal {
+  transition: none;
+  animation: petal-scatter 0.8s ease-out forwards;
+  animation-delay: calc(var(--i) * 25ms);
+}
+
+@keyframes petal-scatter {
+  0% {
+    transform: rotate(var(--r)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    /* 花びらの向きに沿って外側へ 30px 飛び、くるっと回りながら小さく薄くなる */
+    transform: rotate(var(--r)) translateY(-30px) rotate(160deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* 散るときは、つぼみ・がく・中心もふわっと消える */
+.flower.is-scatter .bud,
+.flower.is-scatter .sepal,
+.flower.is-scatter .center {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* 「動きを減らす」設定の人には、アニメーションをしない */
+@media (prefers-reduced-motion: reduce) {
+  .flower span,
+  .task .title {
+    transition: none !important;
+  }
 }

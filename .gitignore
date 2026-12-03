@@ -1,5 +1,11 @@
+# Git で管理しない（GitHub に上げない）ファイル・フォルダの一覧
+
+# npm install でダウンロードしたパッケージ（package.json から再作成できる）
 node_modules/
+# npm run build で作られる本番用ファイル（いつでも再作成できる）
 dist/
+# パスワードや API キーなどの秘密情報を書く設定ファイル
 .env
 .env.*
+# 実行時に出力されるログファイル
 *.log

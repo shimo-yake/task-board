@@ -1,12 +1,18 @@
 <!doctype html>
+<!-- アプリの土台となる HTML。ブラウザが最初に読み込むページ -->
 <html lang="ja">
   <head>
+    <!-- 文字コード（日本語が文字化けしないように UTF-8 を指定） -->
     <meta charset="UTF-8" />
+    <!-- スマートフォンでも画面幅に合わせて表示する -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ブラウザのタブに表示される名前 -->
     <title>タスクボード</title>
   </head>
   <body>
+    <!-- React がこの中に画面を描画する -->
     <div id="root"></div>
+    <!-- アプリの入口となる JavaScript（src/main.jsx）を読み込む -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
