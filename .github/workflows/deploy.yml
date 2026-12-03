@@ -1,0 +1,72 @@
+# =============================================================
+# GitHub Pages への自動公開（デプロイ）の設定
+# main ブランチにプッシュすると、GitHub のサーバー上で
+# 「ビルド → GitHub Pages へ公開」が自動で行われる
+# =============================================================
+
+name: GitHub Pages へ公開
+
+on:
+  # main ブランチにプッシュされたときに実行する
+  push:
+    branches: [main]
+  # GitHub の画面（Actions タブ）から手動でも実行できるようにする
+  workflow_dispatch:
+
+# この処理に与える権限（必要最小限）
+permissions:
+  contents: read   # リポジトリのコードを読む
+  pages: write     # GitHub Pages に公開する
+  id-token: write  # 公開時の本人確認に使う
+
+# 公開処理が同時に複数動かないようにする（新しいものを優先しつつ、実行中の公開は中断しない）
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # ---------- 1. ビルド：公開用のファイル（dist フォルダ）を作る ----------
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # リポジトリのコードを取得する
+      - name: コードを取得
+        uses: actions/checkout@v7
+
+      # Node.js を準備する（npm のダウンロードをキャッシュして高速化）
+      - name: Node.js を準備
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # package-lock.json に記録されたバージョンどおりにパッケージをインストールする
+      - name: パッケージをインストール
+        run: npm ci
+
+      # 公開用のファイルを作る（dist フォルダに出力される）
+      - name: ビルド
+        run: npm run build
+
+      # GitHub Pages の設定を読み込む
+      - name: GitHub Pages を準備
+        uses: actions/configure-pages@v6
+
+      # dist フォルダを GitHub Pages 用にまとめてアップロードする
+      - name: 公開用ファイルをアップロード
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # ---------- 2. 公開：アップロードしたファイルを GitHub Pages に公開する ----------
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      # 公開された URL を Actions の画面に表示する
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages に公開
+        id: deployment
+        uses: actions/deploy-pages@v5
